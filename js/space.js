@@ -1,62 +1,75 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const inputBuscar = document.getElementById("inputBuscar");
-  const btnBuscar = document.getElementById("btnBuscar");
-  const contenedor = document.getElementById("contenedor");
 
-  btnBuscar.addEventListener("click", function () {
-    const texto = inputBuscar.value.trim();
+    var inputBuscar = document.getElementById("inputBuscar");
+    var btnBuscar = document.getElementById("btnBuscar");
+    var contenedor = document.getElementById("contenedor");
 
-    if (texto === "") {
-      contenedor.innerHTML = "<p class='text-center text-danger'>Por favor escriba algo para buscar.</p>";
-      return;
-    }
+    btnBuscar.addEventListener("click", function () {
 
-    const URL = `https://images-api.nasa.gov/search?q=${texto}`;
+        var texto = inputBuscar.value;
+        texto = texto.trim();
 
-    fetch(URL)
-      .then(respuesta => respuesta.json())
-      .then(datos => {
-        const resultados = datos.collection.items;
-        contenedor.innerHTML = ""; 
-
-        if (resultados.length === 0) {
-          contenedor.innerHTML = "<p class='text-center text-warning'>No se encontraron imágenes.</p>";
-          return;
+        if (texto === "") {
+            contenedor.innerHTML = "<p class='text-center text-danger'>Por favor escriba algo para buscar.</p>";
+            return;
         }
 
-        // CREAR FILA BOOTSTRAP
-        contenedor.innerHTML = "<div class='row' id='fila'></div>";
-        const fila = document.getElementById("fila");
+        var URL = "https://images-api.nasa.gov/search?q=" + texto;
 
-        // RESULTADOS
-        resultados.forEach(item => {
-          const data = item.data[0];
-          const link = item.links ? item.links[0].href : "";
+        fetch(URL)
+            .then(function (resp) {
+                return resp.json();
+            })
+            .then(function (datos) {
 
-          const titulo = data.title || "Sin título";
-          const descripcion = data.description || "Sin descripción disponible.";
-          const fecha = data.date_created ? data.date_created.slice(0, 10) : "Sin fecha";
+                var resultados = datos.collection.items;
+                contenedor.innerHTML = "";
 
-          // CREAR LA TARJETA BOOTSTRAP
-          const tarjeta = `
-            <div class="col-md-4 mb-4">
-              <div class="card h-100">
-                <img src="${link}" class="card-img-top" alt="${titulo}">
-                <div class="card-body">
-                  <h5 class="card-title">${titulo}</h5>
-                  <p class="card-text">${descripcion}</p>
-                  <p class="card-text"><small class="text-muted">Fecha: ${fecha}</small></p>
-                </div>
-              </div>
-            </div>
-          `;
+                if (resultados.length === 0) {
+                    contenedor.innerHTML = "<p class='text-center text-warning'>No se encontraron imágenes.</p>";
+                    return;
+                }
 
-          fila.innerHTML += tarjeta;
-        });
-      })
-      .catch(error => {
-        contenedor.innerHTML = "<p class='text-center text-danger'>Ocurrió un error al buscar las imágenes.</p>";
-        console.error(error);
-      });
-  });
+                contenedor.innerHTML = "<div class='row' id='fila'></div>";
+                var fila = document.getElementById("fila");
+
+                for (var i = 0; i < resultados.length; i++) {
+                    var item = resultados[i];
+
+                    var data = item.data[0];
+                    var link = "";
+                    if (item.links && item.links[0] && item.links[0].href) {
+                        link = item.links[0].href;
+                    }
+
+                    var titulo = data.title ? data.title : "Sin título";
+                    var descripcion = data.description ? data.description : "Sin descripción disponible.";
+                    var fecha = "Sin fecha";
+
+                    if (data.date_created) {
+                        fecha = data.date_created.substring(0, 10);
+                    }
+
+                    var tarjeta = "";
+                    tarjeta += "<div class='col-md-4 mb-4'>";
+                    tarjeta += "<div class='card h-100'>";
+                    tarjeta += "<img src='" + link + "' class='card-img-top' alt='" + titulo + "'>";
+                    tarjeta += "<div class='card-body'>";
+                    tarjeta += "<h5 class='card-title'>" + titulo + "</h5>";
+                    tarjeta += "<p class='card-text'>" + descripcion + "</p>";
+                    tarjeta += "<p class='card-text'><small class='text-muted'>Fecha: " + fecha + "</small></p>";
+                    tarjeta += "</div>";
+                    tarjeta += "</div>";
+                    tarjeta += "</div>";
+
+                    fila.innerHTML += tarjeta;
+                }
+
+            })
+            .catch(function (error) {
+                contenedor.innerHTML = "<p class='text-center text-danger'>Ocurrió un error al buscar las imágenes.</p>";
+                console.log(error);
+            });
+    });
+
 });
